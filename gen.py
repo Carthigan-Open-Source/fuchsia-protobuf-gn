@@ -6,11 +6,11 @@ gn_file = gn_in.read()
 gn_in.close()
 
 
-def get_files(path, exclude=[]):
+def get_files(paths, exclude=[]):
     cmd = ["git", "ls-files", "--"]
     for ex in exclude:
         cmd.append(":!%s" % ex)
-    cmd.append(path)
+    cmd.extend(paths)
     git_ls = subprocess.Popen(
         cmd,
         stdout=subprocess.PIPE,
@@ -23,22 +23,33 @@ def get_files(path, exclude=[]):
 gn_file = gn_file.replace(
     b"PROTOBUF_LITE_PUBLIC",
     get_files(
+        [
         "src/google/protobuf/*.h",
+        "src/google/protobuf/*.inc"
+        ],
         exclude=["*/compiler/*", "*/testing/*", "*/util/*"]))
 gn_file = gn_file.replace(
     b"PROTOBUF_FULL_PUBLIC",
     get_files(
-        "src/google/protobuf/*.h", exclude=["*/compiler/*", "*/testing/*"]))
+        [
+        "src/google/protobuf/*.h",
+        "src/google/protobuf/*.inc"
+        ],
+        exclude=["*/compiler/*", "*/testing/*"]))
 gn_file = gn_file.replace(
     b"PROTOC_LIB_SOURCES",
     get_files(
-        "src/google/protobuf/compiler/*.cc",
+        ["src/google/protobuf/compiler/*.cc"],
         exclude=["*/main.cc", "*test*", "*mock*"]))
-
-gn_file = subprocess.check_output(["gn", "format", "--stdin"], input=gn_file)
 
 gn_out = open("BUILD.gn", "wb")
 gn_out.write(
     b"# THIS FILE IS GENERATED FROM BUILD.input.gn BY gen.py\n# EDIT BUILD.input.gn FIRST AND THEN RUN gen.py\n#\n#\n"
 )
 gn_out.write(gn_file)
+
+try:
+  cmd = ["fx", "format-code", "--files=BUILD.gn"]
+  subprocess.check_output(cmd, text=True)
+except subprocess.CalledProcessError as e:
+  print(f"Error formatting BUILD.gn: {e}")
