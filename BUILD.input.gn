@@ -29,6 +29,30 @@
 import("//build/test.gni")
 import("//third_party/protobuf/proto_library.gni")
 
+# Please do not add more entries to this list. Proto depends on abseil-cpp,
+# which is not intended to be widely used in Fuchsia platform components.
+visibility = [
+  "$cobalt_root/*",
+  "//src/connectivity/bluetooth/testing/pandora/bt-pandora-server:*",
+  "//src/lib/fidl_codec:*",
+  "//src/performance/*",
+  "//src/sensors/playback/*",
+  "//src/starnix/modules/perfetto-consumer:*",
+  "//src/virtualization/*",
+  "//third_party/grpc:*",
+  "//third_party/luci-go/*",
+  "//third_party/perfetto/*",
+  "//third_party/pigweed/*",
+  "//third_party/protobuf:*",
+  "//third_party/spirv-tools:*",
+  "//third_party/tink/*",
+  "//tools/fidlcat/*",
+  "//tools/virtual_device/proto:*",
+  # TODO(https://fxbug.dev/381128027): Remove this dependency when the usage of protobuf is
+  # removed from vendor.
+  "//vendor/*",
+]
+
 config("protobuf_config") {
   include_dirs = [ "src" ]
   defines = [
