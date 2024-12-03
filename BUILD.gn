@@ -43,6 +43,7 @@ visibility = [
   "//src/sensors/playback/*",
   "//src/starnix/modules/perfetto-consumer:*",
   "//src/virtualization/*",
+  "//third_party/golibs:*",
   "//third_party/grpc:*",
   "//third_party/luci-go/*",
   "//third_party/perfetto/*",
@@ -50,9 +51,13 @@ visibility = [
   "//third_party/protobuf:*",
   "//third_party/spirv-tools:*",
   "//third_party/tink/*",
+  "//tools/bazel-docgen:*",
+  "//tools/build/fx-set:*",
+  "//tools/debug/covargs/*",
   "//tools/fidlcat/*",
   "//tools/integration/*",
-  "//tools/virtual_device/proto:*",
+  "//tools/testing/resultdb:*",
+  "//tools/virtual_device/*",
   # TODO(https://fxbug.dev/381128027): Remove this dependency when the usage of protobuf is
   # removed from vendor.
   "//vendor/*",
