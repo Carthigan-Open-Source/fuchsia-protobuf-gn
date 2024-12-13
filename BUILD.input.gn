@@ -54,9 +54,6 @@ visibility = [
   "//tools/integration/*",
   "//tools/testing/resultdb:*",
   "//tools/virtual_device/*",
-  # TODO(https://fxbug.dev/381128027): Remove this dependency when the usage of protobuf is
-  # removed from vendor.
-  "//vendor/*",
 ]
 
 config("protobuf_config") {
