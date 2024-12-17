@@ -58,6 +58,7 @@ visibility = [
   "//tools/integration/*",
   "//tools/testing/resultdb:*",
   "//tools/virtual_device/*",
+  "//vendor/third_party/*",
 ]
 
 config("protobuf_config") {
