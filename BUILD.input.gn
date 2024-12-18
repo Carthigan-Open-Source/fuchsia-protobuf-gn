@@ -37,6 +37,7 @@ visibility = [
   "//src/lib/fidl_codec:*",
   "//src/performance/*",
   "//src/sensors/playback/*",
+  "//src/starnix/lib/perfetto:*",
   "//src/starnix/modules/perfetto-consumer:*",
   "//src/virtualization/*",
   "//third_party/golibs:*",
@@ -98,7 +99,7 @@ config("protobuf_warnings") {
       "-Wno-sign-compare",
       "-Wno-unused-function",
       "-Wno-unused-private-field",
-      "-Wno-deprecated-declarations", # Mac deprecated sprintf
+      "-Wno-deprecated-declarations",  # Mac deprecated sprintf
       "-Wno-deprecated-this-capture",
     ]
   }
