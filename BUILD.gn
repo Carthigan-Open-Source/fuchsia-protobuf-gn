@@ -42,7 +42,6 @@ visibility = [
   "//src/performance/*",
   "//src/sensors/playback/*",
   "//src/starnix/lib/perfetto:*",
-  "//src/starnix/modules/perfetto-consumer:*",
   "//src/virtualization/*",
   "//third_party/golibs:*",
   "//third_party/grpc:*",
