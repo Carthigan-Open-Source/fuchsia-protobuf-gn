@@ -29,29 +29,46 @@
 import("//build/test.gni")
 import("//third_party/protobuf/proto_library.gni")
 
+visibility = [ "//third_party/protobuf/*" ]
+
 # Please do not add more entries to this list. Proto depends on abseil-cpp,
 # which is not intended to be widely used in Fuchsia platform components.
-visibility = [
+visibility_protobuf = [
   "$cobalt_root/*",
   "//src/connectivity/bluetooth/testing/pandora/bt-pandora-server:*",
   "//src/lib/fidl_codec:*",
-  "//src/performance/*",
+  "//src/performance/experimental/profiler/samples_to_pprof:*",
   "//src/sensors/playback/*",
-  "//src/starnix/lib/perfetto:*",
-  "//src/virtualization/*",
-  "//third_party/golibs:*",
+  "//src/virtualization/bin/termina_guest_manager:*",
+  "//src/virtualization/lib/*",
+  "//src/virtualization/third_party/*",
   "//third_party/grpc:*",
-  "//third_party/luci-go/*",
   "//third_party/perfetto/*",
-  "//third_party/pigweed/*",
-  "//third_party/protobuf:*",
   "//third_party/spirv-tools:*",
   "//third_party/tink/*",
+  "//tools/fidlcat/*",
+  "//vendor/third_party/*",
+]
+
+visibility_protoc = [
+  "$cobalt_root/*",
+  "//src/lib/fidl_codec:*",
+  "//src/performance/*",
+  "//src/starnix/lib/perfetto:*",
+  "//src/sensors/playback/proto:*",
+  "//src/virtualization/third_party/vm_tools:*",
+  "//src/virtualization/lib/*",
+  "//third_party/luci-go/resultdb/*",
+  "//third_party/perfetto/*",
+  "//third_party/pigweed/backends/pw_protobuf_compiler:*",
+  "//third_party/pigweed/src/pw_protobuf:*",
+  "//third_party/tink/cc/proto:*",
   "//tools/bazel-docgen:*",
   "//tools/build/fx-set:*",
   "//tools/debug/covargs/*",
-  "//tools/fidlcat/*",
-  "//tools/integration/*",
+  "//tools/fidlcat/lib:*",
+  "//tools/integration/fint:*",
+  "//tools/integration/testsharder:*",
   "//tools/testing/resultdb:*",
   "//tools/virtual_device/*",
   "//vendor/google/*",
@@ -59,6 +76,7 @@ visibility = [
 ]
 
 config("protobuf_config") {
+  visibility += [ "//third_party/grpc:*" ]
   include_dirs = [
     "src",
     "third_party/utf8_range/",
@@ -81,6 +99,7 @@ config("protobuf_config") {
 }
 
 config("protobuf_warnings") {
+  visibility += visibility_protoc
   cflags = []
 
   if (is_clang) {
@@ -107,6 +126,7 @@ config("protobuf_warnings") {
 # This config should be applied to targets using generated code from the proto
 # compiler. It sets up the include directories properly.
 config("using_proto") {
+  visibility += visibility_protoc
   include_dirs = [
     "src",
     "$root_gen_dir",
@@ -114,6 +134,7 @@ config("using_proto") {
 }
 
 static_library("protobuf_lite") {
+  visibility += visibility_protobuf
   sources = [
     "src/google/protobuf/any_lite.cc",
     "src/google/protobuf/arena.cc",
@@ -154,6 +175,7 @@ static_library("protobuf_lite") {
 # specify the LITE_RUNTIME option. The protocol compiler itself (protoc) falls
 # into that category.
 static_library("protobuf_full") {
+  visibility += visibility_protobuf
   sources = [
     "src/google/protobuf/any.cc",
     "src/google/protobuf/any.pb.cc",
@@ -219,17 +241,23 @@ if (current_toolchain == host_toolchain) {
   #
   # git ls-files -- ':!*/main.cc' ':!*test*' ':!*mock*' 'src/google/protobuf/compiler/*.cc' | sed 's/^/"/' | sed 's/$/",/'
   static_library("protoc_lib") {
+    visibility += [
+      "//third_party/grpc:*",
+      "//third_party/perfetto/gn:*",
+    ]
     sources = [ PROTOC_LIB_SOURCES ]
     configs += [ ":protobuf_warnings" ]
     public_deps = [ ":protobuf_full" ]
   }
 
   executable("protoc") {
+    visibility += visibility_protoc
     sources = [ "src/google/protobuf/compiler/main.cc" ]
     deps = [ ":protoc_lib" ]
   }
 } else {
   group("protoc") {
+    visibility += visibility_protoc
     deps = [ ":protoc($host_toolchain)" ]
   }
 }
