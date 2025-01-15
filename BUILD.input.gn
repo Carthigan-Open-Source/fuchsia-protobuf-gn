@@ -161,6 +161,7 @@ static_library("protobuf_lite") {
     "src/google/protobuf/repeated_ptr_field.cc",
     "src/google/protobuf/stubs/common.cc",
     "src/google/protobuf/wire_format_lite.cc",
+    "third_party/utf8_range/utf8_range.c",
     "third_party/utf8_range/utf8_validity.cc",
   ]
 
@@ -235,19 +236,32 @@ static_library("protobuf_full") {
 
 # Only compile the compiler for the host architecture.
 if (current_toolchain == host_toolchain) {
+  # Only the minimal upb files required to build the protoc compiler.
+  #
+  # git ls-files -- ':!*_test.cc' 'upb/port/*.h' 'upb/port/*.inc' 'upb/port/*.cc' 'upb/base/*.h' 'upb/base/*.cc' 'upb/mem/*.h' 'upb/mem/*.cc' | sed 's/^/"/' | sed 's/$/",/'
+  static_library("upb") {
+    sources = [ UPB_LIB_SOURCES ]
+    include_dirs = [ "//third_party/protobuf" ]
+    deps = [ "//third_party/abseil-cpp" ]
+  }
+
   # protoc compiler is separated into protoc library and executable targets to
   # support protoc plugins that need to link libprotoc, but not the main()
   # itself. See src/google/protobuf/compiler/plugin.h
   #
-  # git ls-files -- ':!*/main.cc' ':!*test*' ':!*mock*' 'src/google/protobuf/compiler/*.cc' | sed 's/^/"/' | sed 's/$/",/'
+  # git ls-files -- ':!*/main.cc' ':!*test*' ':!*mock*' ':!src/google/protobuf/compiler/cpp/tools/*' 'src/google/protobuf/compiler/*.cc' | sed 's/^/"/' | sed 's/$/",/'
   static_library("protoc_lib") {
     visibility += [
       "//third_party/grpc:*",
       "//third_party/perfetto/gn:*",
     ]
     sources = [ PROTOC_LIB_SOURCES ]
+    include_dirs = [ "//third_party/protobuf" ]
     configs += [ ":protobuf_warnings" ]
-    public_deps = [ ":protobuf_full" ]
+    public_deps = [
+      ":protobuf_full",
+      ":upb",
+    ]
   }
 
   executable("protoc") {
