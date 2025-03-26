@@ -32,7 +32,7 @@
 #   generate_descriptor (optional, default "")
 #       Generate a descriptor set file at a specific location rooted underneath
 #       the generated files directory.
-#       Cannot be used in combination with |generate_descriptor|.
+#       Cannot be used in combination with |generate_descriptor_set|.
 #
 #   generate_go (optional, default false)
 #       Generate Go protobuf stubs.
@@ -75,6 +75,13 @@
 #
 #   deps (optional)
 #       Additional dependencies.
+#
+#   link_deps (optional)
+#       Additional deps for the generated C++ library.
+#
+#   proto_deps (optional)
+#       Additional dependencies required before running protoc.
+#       e.g. proto file generating action.
 #
 #   use_protobuf_full (optional)
 #       If adding protobuf library would be required, adds protobuf_full to deps
@@ -342,6 +349,9 @@ template("proto_library") {
         "--descriptor-set-out",
         rebase_path(descriptor_set_path_, root_build_dir),
       ]
+      if (defined(invoker.exclude_imports) && invoker.exclude_imports) {
+        args += [ "--exclude-imports" ]
+      }
     }
 
     if (generate_go || generate_go_grpc) {
@@ -458,6 +468,7 @@ template("proto_library") {
       }
       deps += [ ":${action_name}" ]
 
+      public_deps = []
       if (generate_cc) {
         # If using built-in cc generator, the resulting headers reference
         # headers within protobuf_lite. Hence, dependencies require those
@@ -465,14 +476,22 @@ template("proto_library") {
         # resolved by the invoker.
         if (defined(invoker.use_protobuf_full) &&
             invoker.use_protobuf_full == true) {
-          public_deps = [ "//third_party/protobuf:protobuf_full" ]
+          public_deps += [ "//third_party/protobuf:protobuf_full" ]
         } else {
-          public_deps = [ "//third_party/protobuf:protobuf_lite" ]
+          public_deps += [ "//third_party/protobuf:protobuf_lite" ]
         }
 
         # Allows generated protobufs to use #include subpaths rooted from
         # |proto_out_dir|.
         include_dirs = [ "${root_gen_dir}/" + rebase_path(proto_out_dir, "//") ]
+      }
+
+      if (defined(invoker.proto_deps)) {
+        public_deps += invoker.proto_deps
+      }
+
+      if (defined(invoker.link_deps)) {
+        deps += invoker.link_deps
       }
     }
   }
