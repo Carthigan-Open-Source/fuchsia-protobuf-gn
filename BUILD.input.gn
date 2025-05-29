@@ -121,6 +121,7 @@ config("protobuf_warnings") {
       "-Wno-unused-private-field",
       "-Wno-deprecated-declarations",  # Mac deprecated sprintf
       "-Wno-deprecated-this-capture",
+      "-Wno-unnecessary-virtual-specifier",
     ]
   }
 }

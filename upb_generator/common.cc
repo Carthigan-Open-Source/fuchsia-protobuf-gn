@@ -6,14 +6,14 @@
 namespace upb {
 namespace generator {
 
-// This function is called by src/google/protobuf/compiler/rust/message.cc
+// This function is called by src/google/protobuf/compiler/rust/upb_helpers.cc
 // even though the protoc library does not use upb_generator. Trying to depend
 // or compiler //third_party/protobuf/upb_generator fails due to the lack of
 // auto-generated headers and pulls in abseil-cpp link-time dependencies.
 //
 // It is just simpler to make an empty version here to get the protoc compiler
 // compiled properly in GN.
-void MessageInit(std::string_view) {}
+void MiniTableMessageVarName(std::string_view full_name) {}
 
 }  // namespace generator
 }  // namespace upb
