@@ -54,6 +54,7 @@ visibility_protoc = [
   "$cobalt_root/*",
   "//src/connectivity/bluetooth/testing/pandora/bt-pandora-server:*",
   "//src/lib/fidl_codec:*",
+  "//src/developer/ffx/lib/profiler:*",
   "//src/performance/*",
   "//src/starnix/lib/perfetto:*",
   "//src/sensors/playback/proto:*",
