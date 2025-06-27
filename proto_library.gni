@@ -126,6 +126,9 @@ template("proto_library") {
 
   forward_variables_from(invoker, [ "visibility" ])
 
+  # Ignore perfetto added visibility parameters.
+  not_needed(invoker, [ "generator_visibility" ])
+
   if (defined(invoker.generate_cc)) {
     generate_cc = invoker.generate_cc
   } else {
