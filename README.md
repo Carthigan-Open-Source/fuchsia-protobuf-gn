@@ -15,3 +15,21 @@ This repo should be checked out such that:
 
 See the
 [GN documentation on secondary_source](https://gn.googlesource.com/gn/+/master/docs/reference.md#other-help-topics-gn-file-variables).
+
+## Updating Build Files
+
+**WARNING: DO NOT MODIFY THE `BUILD.gn` FILE DIRECTLY!**
+
+The `BUILD.gn` file in this directory is generated automatically. Any manual changes will be overwritten.
+
+To make changes to the build configuration:
+
+1.  Edit the `BUILD.input.gn` file to suit your needs, for example managing visibility, suppressing warnings, etc.
+2.  Checkout `//third_party/protobuf` to the target version.
+2.  Run the `gen.py` script located in this directory to regenerate the `BUILD.gn` file.
+3.  Commit both the updated `BUILD.input.gn` and the newly generated `BUILD.gn` file.
+
+Failing to modify `BUILD.input.gn` will result in your changes being lost the next time the build file is regenerated.
+
+
+
