@@ -61,6 +61,7 @@ visibility_protoc = [
   "//src/developer/ffx/lib/profiler:*",
   "//src/performance/*",
   "//src/starnix/lib/perfetto:*",
+  "//src/starnix/modules/perfetto_consumer/lib/perfetto:*",
   "//src/sensors/playback/proto:*",
   "//src/virtualization/third_party/vm_tools:*",
   "//src/virtualization/lib/*",
