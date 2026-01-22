@@ -268,7 +268,11 @@ template("proto_library") {
   }
 
   generated_file("${target_name}_protoc_outputs") {
-    forward_variables_from(invoker, [ "applicable_licenses" ])
+    forward_variables_from(invoker,
+                           [
+                             "applicable_licenses",
+                             "testonly",
+                           ])
     contents = rebase_path(protogens, root_build_dir)
     outputs = [ "${target_gen_dir}/${target_name}.protoc_output_info" ]
   }
@@ -278,7 +282,11 @@ template("proto_library") {
 
   # Generate protobuf stubs.
   action(action_name) {
-    forward_variables_from(invoker, [ "applicable_licenses" ])
+    forward_variables_from(invoker,
+                           [
+                             "applicable_licenses",
+                             "testonly",
+                           ])
     visibility = []
     visibility = [ ":*" ]
     script = "//build/secondary/third_party/protobuf/protoc_wrapper.py"
