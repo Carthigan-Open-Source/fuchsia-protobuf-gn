@@ -62,6 +62,7 @@ visibility_protoc = [
   "//src/performance/*",
   "//src/starnix/lib/perfetto:*",
   "//src/starnix/modules/perfetto_consumer/lib/perfetto:*",
+  "//src/sys/pkg/lib/update-package/*",
   "//src/sensors/playback/proto:*",
   "//src/virtualization/third_party/vm_tools:*",
   "//src/virtualization/lib/*",
