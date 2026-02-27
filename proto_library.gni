@@ -401,7 +401,7 @@ template("proto_library") {
         (defined(invoker.import_protobuf_full) &&
          invoker.import_protobuf_full)) {
       args += [ "--import-dir=" +
-                rebase_path("//third_party/protobuf/src", root_build_dir) ]
+                rebase_path("//third_party/protobuf/src/src", root_build_dir) ]
     }
 
     # System protoc is not used so it's necessary to build one.

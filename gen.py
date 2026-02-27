@@ -25,9 +25,9 @@ def get_files(paths, exclude=[], append=[]):
     git_ls = subprocess.Popen(
         cmd,
         stdout=subprocess.PIPE,
-        cwd=os.path.join(fuchsia_dir, "third_party", "protobuf"))
+        cwd=os.path.join(fuchsia_dir, "third_party", "protobuf", "src"))
     sed1 = subprocess.Popen(
-        ["sed", "s/^/\"/"], stdin=git_ls.stdout, stdout=subprocess.PIPE)
+        ["sed", "s/^/\"src\//"], stdin=git_ls.stdout, stdout=subprocess.PIPE)
     result = subprocess.check_output(["sed", "s/$/\",/"], stdin=sed1.stdout)
     if append:
         for item in append:
@@ -82,7 +82,7 @@ gn_file = gn_file.replace(
             # src/google/protobuf/compiler/rust/crate_mapping.cc
             # Note that this is filtered-out by the "*test*" above, hence why the value
             # is appended here.
-            "src/google/protobuf/testing/file.cc"
+            "src/src/google/protobuf/testing/file.cc"
         ]
     )
 )

@@ -10,7 +10,7 @@ repository because it needs to be shared by
 This repo should be checked out such that:
 
 * It is in `//build/secondary/third_party/protobuf`.
-* Protobuf is in `//third_party/protobuf`.
+* Protobuf is in `//third_party/protobuf/src`.
 * `//.gn` contains `secondary_source = "//build/secondary/"`
 
 See the
