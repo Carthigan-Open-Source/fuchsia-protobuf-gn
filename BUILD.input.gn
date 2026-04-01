@@ -63,6 +63,7 @@ visibility_protoc = [
   "//src/virtualization/third_party/vm_tools:*",
   "//src/virtualization/lib/*",
   "//third_party/luci-go/resultdb/*",
+  "//third_party/luci-go/swarming/*",
   "//third_party/perfetto/*",
   "//third_party/pigweed/backends/pw_protobuf_compiler:*",
   "//third_party/pigweed/src/pw_log:*",
