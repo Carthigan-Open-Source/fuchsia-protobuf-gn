@@ -91,7 +91,7 @@ config("protobuf_config") {
   include_dirs = [
     "src/src",
     "src/third_party/utf8_range/",
-    "//third_party/abseil-cpp",
+    "//third_party/abseil-cpp/src",
   ]
   defines = [
     "GOOGLE_PROTOBUF_NO_RTTI",
