@@ -106,6 +106,7 @@ config("protobuf_config") {
 
       # There are implicit conversions in parse_context.h
       "-Wno-shorten-64-to-32",
+      "-Wno-deprecated-builtins",
     ]
   }
 }
@@ -130,6 +131,7 @@ config("protobuf_warnings") {
       "-Wno-unused-function",
       "-Wno-unused-private-field",
       "-Wno-deprecated-declarations",  # Mac deprecated sprintf
+      "-Wno-deprecated-builtins",
       "-Wno-deprecated-this-capture",
       "-Wno-unnecessary-virtual-specifier",
     ]
