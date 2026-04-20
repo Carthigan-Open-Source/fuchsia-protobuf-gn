@@ -27,7 +27,7 @@ def get_files(paths, exclude=[], append=[]):
         stdout=subprocess.PIPE,
         cwd=os.path.join(fuchsia_dir, "third_party", "protobuf", "src"))
     sed1 = subprocess.Popen(
-        ["sed", "s/^/\"src\//"], stdin=git_ls.stdout, stdout=subprocess.PIPE)
+        ["sed", r's/^/"src\//'], stdin=git_ls.stdout, stdout=subprocess.PIPE)
     result = subprocess.check_output(["sed", "s/$/\",/"], stdin=sed1.stdout)
     if append:
         for item in append:
@@ -94,7 +94,7 @@ gn_out.write(
 gn_out.write(gn_file)
 
 try:
-  cmd = [fuchsia_dir + "/scripts/fx", "format-code", "--files=BUILD.gn"]
+  cmd = [os.path.join(fuchsia_dir, "scripts", "fx"), "gn", "format", "BUILD.gn"]
   subprocess.check_output(cmd, text=True)
 except subprocess.CalledProcessError as e:
   print(f"Error formatting BUILD.gn: {e}")
