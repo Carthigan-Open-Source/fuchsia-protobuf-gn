@@ -33,6 +33,7 @@
 import("//build/test.gni")
 import("//third_party/protobuf/proto_library.gni")
 
+# LINT.IfChange
 visibility = [ "//third_party/protobuf/*" ]
 
 # Please do not add more entries to this list. Proto depends on abseil-cpp,
@@ -147,6 +148,14 @@ config("using_proto") {
     "$root_gen_dir",
   ]
 }
+
+# LINT.ThenChange(BUILD.input.gn)
+
+# Note: The targets below are excluded from the LINT block because some of their
+# source and public file lists are generated dynamically by gen.py (using
+# git ls-files). A protobuf source update will modify the expanded file lists in
+# the generated BUILD.gn without requiring changes to BUILD.input.gn. Including
+# these sections would cause false positives in the IfChange verification.
 
 static_library("protobuf_lite") {
   visibility += visibility_protobuf
