@@ -3,8 +3,21 @@
 // found in the LICENSE file.
 #include <string>
 
+#include "absl/container/flat_hash_set.h"
+
+namespace google {
+namespace protobuf {
+class FileDescriptor;
+}  // namespace protobuf
+}  // namespace google
+
 namespace upb {
+class Arena;
+class DefPool;
+
 namespace generator {
+
+class DefPoolPair;
 
 // This function is called by src/google/protobuf/compiler/rust/upb_helpers.cc
 // even though the protoc library does not use upb_generator. Trying to depend
@@ -14,6 +27,12 @@ namespace generator {
 // It is just simpler to make an empty version here to get the protoc compiler
 // compiled properly in GN.
 void MiniTableMessageVarName(std::string_view full_name) {}
+
+void PopulateDefPool(const google::protobuf::FileDescriptor* file, upb::Arena* arena, DefPool* pool,
+                     absl::flat_hash_set<std::string>* files_seen) {}
+
+void PopulateDefPool(const google::protobuf::FileDescriptor* file, upb::Arena* arena,
+                     DefPoolPair* pools, absl::flat_hash_set<std::string>* files_seen) {}
 
 }  // namespace generator
 }  // namespace upb

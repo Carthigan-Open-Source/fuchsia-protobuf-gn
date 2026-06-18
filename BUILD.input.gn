@@ -28,6 +28,7 @@
 
 import("//build/test.gni")
 import("//third_party/protobuf/proto_library.gni")
+import("//build/config/protobuf.gni")
 
 # LINT.IfChange
 visibility = [ "//third_party/protobuf/*" ]
@@ -104,8 +105,13 @@ config("protobuf_config") {
       # There are implicit conversions in parse_context.h
       "-Wno-shorten-64-to-32",
       "-Wno-deprecated-builtins",
+      "-Wno-unused-result",
     ]
   }
+}
+
+config("upb_bootstrap_config") {
+  defines = [ "UPB_BOOTSTRAP_STAGE=0" ]
 }
 
 config("protobuf_warnings") {
@@ -131,6 +137,8 @@ config("protobuf_warnings") {
       "-Wno-deprecated-builtins",
       "-Wno-deprecated-this-capture",
       "-Wno-unnecessary-virtual-specifier",
+      "-Wno-strict-prototypes",
+      "-Wno-newline-eof",
     ]
   }
 }
@@ -185,8 +193,16 @@ static_library("protobuf_lite") {
     "src/third_party/utf8_range/utf8_validity.cc",
   ]
 
-  # git ls-files -- ':!*/compiler/*' ':!*/testing/*' ':!*/util/*' 'src/google/protobuf/*.h' 'src/google/protobuf/*.inc' | sed 's/^/"/' | sed 's/$/",/'
-  public = [ PROTOBUF_LITE_PUBLIC ]
+  if (use_new_protobuf) {
+    sources -= [ "src/third_party/utf8_range/utf8_validity.cc" ]
+    sources += [
+      "src/src/google/protobuf/arena_align.cc",
+      "src/src/google/protobuf/micro_string.cc",
+    ]
+    public = [ PROTOBUF_LITE_PUBLIC_V35 ]
+  } else {
+    public = [ PROTOBUF_LITE_PUBLIC_V29 ]
+  }
   configs += [ ":protobuf_warnings" ]
   public_configs = [ ":protobuf_config" ]
   deps = [ "//third_party/abseil-cpp:absl" ]
@@ -247,8 +263,15 @@ static_library("protobuf_full") {
     "src/src/google/protobuf/wrappers.pb.cc",
   ]
 
-  # git ls-files -- ':!*/compiler/*' ':!*/testing/*' 'src/google/protobuf/*.h' 'src/google/protobuf/*.inc' | sed 's/^/"/' | sed 's/$/",/'
-  public = [ PROTOBUF_FULL_PUBLIC ]
+  if (use_new_protobuf) {
+    sources += [
+      "src/src/google/protobuf/internal_feature_helper.cc",
+      "src/src/google/protobuf/symbol_checker.cc",
+    ]
+    public = [ PROTOBUF_FULL_PUBLIC_V35 ]
+  } else {
+    public = [ PROTOBUF_FULL_PUBLIC_V29 ]
+  }
   configs += [ ":protobuf_warnings" ]
   public_configs = [ ":protobuf_config" ]
   deps = [ ":protobuf_lite" ]
@@ -260,8 +283,17 @@ if (current_toolchain == host_toolchain) {
   #
   # git ls-files -- ':!*_test.cc' 'upb/port/*.h' 'upb/port/*.inc' 'upb/port/*.cc' 'upb/base/*.h' 'upb/base/*.cc' 'upb/mem/*.h' 'upb/mem/*.cc' | sed 's/^/"/' | sed 's/$/",/'
   static_library("upb") {
-    sources = [ UPB_LIB_SOURCES ]
+    if (use_new_protobuf) {
+      sources = [ UPB_LIB_SOURCES_V35 ]
+      public_configs = [ ":upb_bootstrap_config" ]
+    } else {
+      sources = [ UPB_LIB_SOURCES_V29 ]
+    }
     include_dirs = [ "//third_party/protobuf/src" ]
+    configs += [
+      ":protobuf_config",
+      ":protobuf_warnings",
+    ]
     deps = [ "//third_party/abseil-cpp" ]
   }
 
@@ -275,7 +307,11 @@ if (current_toolchain == host_toolchain) {
       "//third_party/grpc:*",
       "//third_party/perfetto/gn:*",
     ]
-    sources = [ PROTOC_LIB_SOURCES ]
+    if (use_new_protobuf) {
+      sources = [ PROTOC_LIB_SOURCES_V35 ]
+    } else {
+      sources = [ PROTOC_LIB_SOURCES_V29 ]
+    }
     include_dirs = [ "//third_party/protobuf/src" ]
     configs += [ ":protobuf_warnings" ]
     public_deps = [
