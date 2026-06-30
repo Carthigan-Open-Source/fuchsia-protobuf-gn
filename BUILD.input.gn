@@ -26,10 +26,10 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-import("//build/test.gni")
-import("//third_party/protobuf/proto_library.gni")
 import("//build/config/protobuf.gni")
 import("//build/licenses/license.gni")
+import("//build/test.gni")
+import("//third_party/protobuf/proto_library.gni")
 
 license("protobuf_license") {
   public_package_name = "protobuf"
@@ -59,6 +59,7 @@ visibility_protobuf = [
   "//third_party/perfetto/*",
   "//third_party/spirv-tools:*",
   "//third_party/tink/*",
+  "//third_party/tink-cc/*",
   "//tools/fidlcat/*",
   "//vendor/third_party/*",
 ]
@@ -83,6 +84,7 @@ visibility_protoc = [
   "//third_party/pigweed/src/pw_protobuf:*",
   "//third_party/pigweed/src/pw_tokenizer:*",
   "//third_party/tink/cc/proto:*",
+  "//third_party/tink-cc/*",
   "//tools/bazel-docgen:*",
   "//tools/build/fx-set:*",
   "//tools/debug/covargs/*",
@@ -296,7 +298,9 @@ static_library("protobuf_full") {
 if (current_toolchain == host_toolchain) {
   # Only the minimal upb files required to build the protoc compiler.
   #
-  # git ls-files -- ':!*_test.cc' 'upb/port/*.h' 'upb/port/*.inc' 'upb/port/*.cc' 'upb/base/*.h' 'upb/base/*.cc' 'upb/mem/*.h' 'upb/mem/*.cc' | sed 's/^/"/' | sed 's/$/",/'
+  # git ls-files -- ':!*_test.cc' 'upb/port/*.h' 'upb/port/*.inc'
+  # 'upb/port/*.cc' 'upb/base/*.h' 'upb/base/*.cc' 'upb/mem/*.h' 'upb/mem/*.cc'
+  # | sed 's/^/"/' | sed 's/$/",/'
   static_library("upb") {
     if (use_new_protobuf) {
       sources = [ UPB_LIB_SOURCES_V35 ]
@@ -316,7 +320,9 @@ if (current_toolchain == host_toolchain) {
   # support protoc plugins that need to link libprotoc, but not the main()
   # itself. See src/google/protobuf/compiler/plugin.h
   #
-  # git ls-files -- ':!*/main.cc' ':!*test*' ':!*mock*' ':!src/google/protobuf/compiler/cpp/tools/*' 'src/google/protobuf/compiler/*.cc' | sed 's/^/"/' | sed 's/$/",/'
+  # git ls-files -- ':!*/main.cc' ':!*test*' ':!*mock*'
+  # ':!src/google/protobuf/compiler/cpp/tools/*'
+  # 'src/google/protobuf/compiler/*.cc' | sed 's/^/"/' | sed 's/$/",/'
   static_library("protoc_lib") {
     visibility += [
       "//third_party/grpc:*",

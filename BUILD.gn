@@ -63,6 +63,7 @@ visibility_protobuf = [
   "//third_party/perfetto/*",
   "//third_party/spirv-tools:*",
   "//third_party/tink/*",
+  "//third_party/tink-cc/*",
   "//tools/fidlcat/*",
   "//vendor/third_party/*",
 ]
@@ -87,6 +88,7 @@ visibility_protoc = [
   "//third_party/pigweed/src/pw_protobuf:*",
   "//third_party/pigweed/src/pw_tokenizer:*",
   "//third_party/tink/cc/proto:*",
+  "//third_party/tink-cc/*",
   "//tools/bazel-docgen:*",
   "//tools/build/fx-set:*",
   "//tools/debug/covargs/*",
