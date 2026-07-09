@@ -5,11 +5,12 @@
 import subprocess
 import shlex
 import os
+import sys
 import fnmatch
 
-# Set PRINT_GIT_LS_FILES=1 in your environment to print
-# the `git ls-files` commands used during generation.
-print_git_ls_files = bool(os.environ.get("PRINT_GIT_LS_FILES"))
+# Set PRINT_GIT_LS_TREE=1 in your environment to print
+# the `git ls-tree` commands used during generation.
+print_git_ls_tree = bool(os.environ.get("PRINT_GIT_LS_TREE") or os.environ.get("PRINT_GIT_LS_FILES"))
 
 gn_in = open("BUILD.input.gn", "rb")
 gn_file = gn_in.read()
@@ -18,16 +19,12 @@ gn_in.close()
 fuchsia_dir = os.environ["FUCHSIA_DIR"]
 assert fuchsia_dir, "FUCHSIA_DIR environment variable should be set before calling this script!"
 
-# We are transitioning from v29 to v35rc1. This generator script outputs a BUILD.gn that
-# works for both commits, depending on a use_new_protobuf gni argument. This is a soft
-# transition artifact that should be cleaned up before closing b/468025056.
-protobuf_v29 = "2d4414f384dc499af113b5991ce3eaa9df6dd931"
-protobuf_v35rc1 = "8a74921d1cadfb987d7816d1cae9d2dbe89348a5"
+protobuf_commit = sys.argv[1] if len(sys.argv) > 1 else "HEAD"
 
 def get_files(paths, commit, exclude=[], append=[]):
     # Read files from the specific git commit using git ls-tree
     cmd = ["git", "ls-tree", "-r", "--name-only", commit]
-    if print_git_ls_files:
+    if print_git_ls_tree:
         print(' '.join(shlex.quote(c) for c in cmd))
     git_ls = subprocess.Popen(
         cmd,
@@ -61,60 +58,25 @@ def get_files(paths, commit, exclude=[], append=[]):
 
 # Replace public header place holders:
 gn_file = gn_file.replace(
-    b"PROTOBUF_LITE_PUBLIC_V29",
+    b"PROTOBUF_LITE_PUBLIC",
     get_files(
         ["src/google/protobuf/*.h", "src/google/protobuf/*.inc"],
         exclude=["*/compiler/*", "*/testing/*", "*/util/*"],
-        commit=protobuf_v29
+        commit=protobuf_commit
     )
 )
 gn_file = gn_file.replace(
-    b"PROTOBUF_LITE_PUBLIC_V35",
-    get_files(
-        ["src/google/protobuf/*.h", "src/google/protobuf/*.inc"],
-        exclude=["*/compiler/*", "*/testing/*", "*/util/*"],
-        commit=protobuf_v35rc1
-    )
-)
-gn_file = gn_file.replace(
-    b"PROTOBUF_FULL_PUBLIC_V29",
+    b"PROTOBUF_FULL_PUBLIC",
     get_files(
         ["src/google/protobuf/*.h", "src/google/protobuf/*.inc"],
         exclude=["*/compiler/*", "*/testing/*"],
-        commit=protobuf_v29
-    )
-)
-gn_file = gn_file.replace(
-    b"PROTOBUF_FULL_PUBLIC_V35",
-    get_files(
-        ["src/google/protobuf/*.h", "src/google/protobuf/*.inc"],
-        exclude=["*/compiler/*", "*/testing/*"],
-        commit=protobuf_v35rc1
+        commit=protobuf_commit
     )
 )
 
 # Replace UPB_LIB_SOURCES:
 gn_file = gn_file.replace(
-    b"UPB_LIB_SOURCES_V29",
-    get_files(
-        [
-            "upb/port/*.h",
-            "upb/port/*.inc",
-            "upb/port/*.cc",
-            "upb/base/*.h",
-            "upb/base/*.cc",
-            "upb/mem/*.h",
-            "upb/mem/*.cc",
-        ],
-        exclude=["*_test.cc"],
-        append=[
-            "//build/secondary/third_party/protobuf/upb_generator/common.cc",
-        ],
-        commit=protobuf_v29
-    )
-)
-gn_file = gn_file.replace(
-    b"UPB_LIB_SOURCES_V35",
+    b"UPB_LIB_SOURCES",
     get_files(
         [
             "upb/**/*.h",
@@ -140,27 +102,18 @@ gn_file = gn_file.replace(
             "src/upb/reflection/stage0/google/protobuf/descriptor.upb.c",
             "src/upb/reflection/stage0/google/protobuf/descriptor.upb.h",
         ],
-        commit=protobuf_v35rc1
+        commit=protobuf_commit
     )
 )
 
 # Replace PROTOC_LIB_SOURCES:
 gn_file = gn_file.replace(
-    b"PROTOC_LIB_SOURCES_V29",
+    b"PROTOC_LIB_SOURCES",
     get_files(
         ["src/google/protobuf/compiler/*.cc"],
         exclude=["*/main.cc", "*test*", "*mock*", "src/google/protobuf/compiler/cpp/tools/*"],
         append=["src/src/google/protobuf/testing/file.cc"],
-        commit=protobuf_v29
-    )
-)
-gn_file = gn_file.replace(
-    b"PROTOC_LIB_SOURCES_V35",
-    get_files(
-        ["src/google/protobuf/compiler/*.cc"],
-        exclude=["*/main.cc", "*test*", "*mock*", "src/google/protobuf/compiler/cpp/tools/*"],
-        append=["src/src/google/protobuf/testing/file.cc"],
-        commit=protobuf_v35rc1
+        commit=protobuf_commit
     )
 )
 

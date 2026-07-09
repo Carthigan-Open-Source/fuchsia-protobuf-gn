@@ -26,7 +26,6 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-import("//build/config/protobuf.gni")
 import("//build/licenses/license.gni")
 import("//build/test.gni")
 import("//third_party/protobuf/proto_library.gni")
@@ -168,7 +167,7 @@ config("using_proto") {
 
 # Note: The targets below are excluded from the LINT block because some of their
 # source and public file lists are generated dynamically by gen.py (using
-# git ls-files). A protobuf source update will modify the expanded file lists in
+# git ls-tree). A protobuf source update will modify the expanded file lists in
 # the generated BUILD.gn without requiring changes to BUILD.input.gn. Including
 # these sections would cause false positives in the IfChange verification.
 
@@ -181,6 +180,7 @@ static_library("protobuf_lite") {
   sources = [
     "src/src/google/protobuf/any_lite.cc",
     "src/src/google/protobuf/arena.cc",
+    "src/src/google/protobuf/arena_align.cc",
     "src/src/google/protobuf/arenastring.cc",
     "src/src/google/protobuf/arenaz_sampler.cc",
     "src/src/google/protobuf/extension_set.cc",
@@ -197,6 +197,7 @@ static_library("protobuf_lite") {
     "src/src/google/protobuf/io/zero_copy_stream_impl_lite.cc",
     "src/src/google/protobuf/map.cc",
     "src/src/google/protobuf/message_lite.cc",
+    "src/src/google/protobuf/micro_string.cc",
     "src/src/google/protobuf/parse_context.cc",
     "src/src/google/protobuf/port.cc",
     "src/src/google/protobuf/raw_ptr.cc",
@@ -205,19 +206,8 @@ static_library("protobuf_lite") {
     "src/src/google/protobuf/stubs/common.cc",
     "src/src/google/protobuf/wire_format_lite.cc",
     "src/third_party/utf8_range/utf8_range.c",
-    "src/third_party/utf8_range/utf8_validity.cc",
   ]
-
-  if (use_new_protobuf) {
-    sources -= [ "src/third_party/utf8_range/utf8_validity.cc" ]
-    sources += [
-      "src/src/google/protobuf/arena_align.cc",
-      "src/src/google/protobuf/micro_string.cc",
-    ]
-    public = [ PROTOBUF_LITE_PUBLIC_V35 ]
-  } else {
-    public = [ PROTOBUF_LITE_PUBLIC_V29 ]
-  }
+  public = [ PROTOBUF_LITE_PUBLIC ]
   configs += [ ":protobuf_warnings" ]
   public_configs = [ ":protobuf_config" ]
   deps = [ "//third_party/abseil-cpp:absl" ]
@@ -248,6 +238,7 @@ static_library("protobuf_full") {
     "src/src/google/protobuf/generated_message_reflection.cc",
     "src/src/google/protobuf/generated_message_tctable_full.cc",
     "src/src/google/protobuf/generated_message_tctable_gen.cc",
+    "src/src/google/protobuf/internal_feature_helper.cc",
 
     # gzip_stream.cc pulls in zlib, but it's not actually used by protoc, just
     # by test code, so instead of compiling zlib for the host, let's just
@@ -264,6 +255,7 @@ static_library("protobuf_full") {
     "src/src/google/protobuf/service.cc",
     "src/src/google/protobuf/source_context.pb.cc",
     "src/src/google/protobuf/struct.pb.cc",
+    "src/src/google/protobuf/symbol_checker.cc",
     "src/src/google/protobuf/text_format.cc",
     "src/src/google/protobuf/timestamp.pb.cc",
     "src/src/google/protobuf/type.pb.cc",
@@ -277,16 +269,7 @@ static_library("protobuf_full") {
     "src/src/google/protobuf/wire_format.cc",
     "src/src/google/protobuf/wrappers.pb.cc",
   ]
-
-  if (use_new_protobuf) {
-    sources += [
-      "src/src/google/protobuf/internal_feature_helper.cc",
-      "src/src/google/protobuf/symbol_checker.cc",
-    ]
-    public = [ PROTOBUF_FULL_PUBLIC_V35 ]
-  } else {
-    public = [ PROTOBUF_FULL_PUBLIC_V29 ]
-  }
+  public = [ PROTOBUF_FULL_PUBLIC ]
   configs += [ ":protobuf_warnings" ]
   public_configs = [ ":protobuf_config" ]
   deps = [ ":protobuf_lite" ]
@@ -296,16 +279,12 @@ static_library("protobuf_full") {
 if (current_toolchain == host_toolchain) {
   # Only the minimal upb files required to build the protoc compiler.
   #
-  # git ls-files -- ':!*_test.cc' 'upb/port/*.h' 'upb/port/*.inc'
+  # git ls-tree -r --name-only <commit> -- ':!*_test.cc' 'upb/port/*.h' 'upb/port/*.inc'
   # 'upb/port/*.cc' 'upb/base/*.h' 'upb/base/*.cc' 'upb/mem/*.h' 'upb/mem/*.cc'
   # | sed 's/^/"/' | sed 's/$/",/'
   static_library("upb") {
-    if (use_new_protobuf) {
-      sources = [ UPB_LIB_SOURCES_V35 ]
-      public_configs = [ ":upb_bootstrap_config" ]
-    } else {
-      sources = [ UPB_LIB_SOURCES_V29 ]
-    }
+    sources = [ UPB_LIB_SOURCES ]
+    public_configs = [ ":upb_bootstrap_config" ]
     include_dirs = [ "//third_party/protobuf/src" ]
     configs += [
       ":protobuf_config",
@@ -318,7 +297,7 @@ if (current_toolchain == host_toolchain) {
   # support protoc plugins that need to link libprotoc, but not the main()
   # itself. See src/google/protobuf/compiler/plugin.h
   #
-  # git ls-files -- ':!*/main.cc' ':!*test*' ':!*mock*'
+  # git ls-tree -r --name-only <commit> -- ':!*/main.cc' ':!*test*' ':!*mock*'
   # ':!src/google/protobuf/compiler/cpp/tools/*'
   # 'src/google/protobuf/compiler/*.cc' | sed 's/^/"/' | sed 's/$/",/'
   static_library("protoc_lib") {
@@ -326,11 +305,7 @@ if (current_toolchain == host_toolchain) {
       "//third_party/grpc:*",
       "//third_party/perfetto/gn:*",
     ]
-    if (use_new_protobuf) {
-      sources = [ PROTOC_LIB_SOURCES_V35 ]
-    } else {
-      sources = [ PROTOC_LIB_SOURCES_V29 ]
-    }
+    sources = [ PROTOC_LIB_SOURCES ]
     include_dirs = [ "//third_party/protobuf/src" ]
     configs += [ ":protobuf_warnings" ]
     public_deps = [

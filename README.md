@@ -25,9 +25,13 @@ The `BUILD.gn` file in this directory is generated automatically. Any manual cha
 To make changes to the build configuration:
 
 1.  Edit the `BUILD.input.gn` file to suit your needs, for example managing visibility, suppressing warnings, etc.
-2.  Checkout `//third_party/protobuf` to the target version.
-2.  Run the `gen.py` script located in this directory to regenerate the `BUILD.gn` file.
-3.  Commit both the updated `BUILD.input.gn` and the newly generated `BUILD.gn` file.
+2.  Checkout `//third_party/protobuf` to the target version, or note the target git commit hash.
+3.  Run the `gen.py` script located in this directory to regenerate the `BUILD.gn` file:
+    ```
+    ./gen.py [commit_hash]
+    ```
+    If no commit hash is specified, it defaults to `HEAD` of `//third_party/protobuf/src`.
+4.  Commit both the updated `BUILD.input.gn` and the newly generated `BUILD.gn` file.
 
 Failing to modify `BUILD.input.gn` will result in your changes being lost the next time the build file is regenerated.
 
