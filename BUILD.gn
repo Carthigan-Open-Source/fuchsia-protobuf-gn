@@ -30,19 +30,20 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-import("//build/licenses/license.gni")
+if (defined(is_fuchsia_tree) && is_fuchsia_tree) {
+  import("//build/licenses/license.gni")
+
+  license("protobuf_license") {
+    public_package_name = "protobuf"
+    license_files = [ "src/LICENSE" ]
+  }
+
+  license("utf8_range_license") {
+    public_package_name = "utf8_range"
+    license_files = [ "src/third_party/utf8_range/LICENSE" ]
+  }
+}
 import("//build/test.gni")
-import("//third_party/protobuf/proto_library.gni")
-
-license("protobuf_license") {
-  public_package_name = "protobuf"
-  license_files = [ "src/LICENSE" ]
-}
-
-license("utf8_range_license") {
-  public_package_name = "utf8_range"
-  license_files = [ "src/third_party/utf8_range/LICENSE" ]
-}
 
 # LINT.IfChange
 visibility = [ "//third_party/protobuf/*" ]
@@ -176,10 +177,12 @@ config("using_proto") {
 # these sections would cause false positives in the IfChange verification.
 
 static_library("protobuf_lite") {
-  applicable_licenses = [
-    ":protobuf_license",
-    ":utf8_range_license",
-  ]
+  if (defined(is_fuchsia_tree) && is_fuchsia_tree) {
+    applicable_licenses = [
+      ":protobuf_license",
+      ":utf8_range_license",
+    ]
+  }
   visibility += visibility_protobuf
   sources = [
     "src/src/google/protobuf/any_lite.cc",
