@@ -68,6 +68,7 @@ visibility_protoc = [
   "//src/connectivity/bluetooth/testing/pandora/bt-pandora-server:*",
   "//src/lib/fidl_codec:*",
   "//src/developer/ffx/lib/profiler:*",
+  "//src/diagnostics/*",
   "//src/performance/*",
   "//src/starnix/lib/perfetto:*",
   "//src/starnix/modules/perfetto_consumer/lib/perfetto:*",
