@@ -150,6 +150,7 @@ config("protobuf_warnings") {
       "-Wno-deprecated-this-capture",
       "-Wno-unnecessary-virtual-specifier",
       "-Wno-strict-prototypes",
+      "-Wno-call-graph-section-no-prototype",
       "-Wno-newline-eof",
     ]
   }
