@@ -79,6 +79,9 @@
 #   link_deps (optional)
 #       Additional deps for the generated C++ library.
 #
+#   link_public_deps (optional)
+#       Additional public_deps for the generated C++ library.
+#
 #   proto_deps (optional)
 #       Additional dependencies required before running protoc.
 #       e.g. proto file generating action.
@@ -435,6 +438,9 @@ template("proto_library") {
       # The deps may have steps that have to run before running protoc.
       deps += invoker.deps
     }
+    if (defined(invoker.link_public_deps)) {
+      deps += invoker.link_public_deps
+    }
   }
 
   # Option to disable building a library in component build.
@@ -503,6 +509,10 @@ template("proto_library") {
 
       if (defined(invoker.link_deps)) {
         deps += invoker.link_deps
+      }
+
+      if (defined(invoker.link_public_deps)) {
+        public_deps += invoker.link_public_deps
       }
     }
   }
