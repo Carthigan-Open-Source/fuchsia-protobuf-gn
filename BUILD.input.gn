@@ -69,6 +69,7 @@ visibility_protoc = [
   "//src/lib/fidl_codec:*",
   "//src/developer/ffx/lib/profiler:*",
   "//src/diagnostics/*",
+  "//src/memory/*",
   "//src/performance/*",
   "//src/starnix/lib/perfetto:*",
   "//src/starnix/modules/perfetto_consumer/lib/perfetto:*",
