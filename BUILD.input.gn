@@ -325,6 +325,74 @@ if (current_toolchain == host_toolchain) {
     sources = [ "src/src/google/protobuf/compiler/main.cc" ]
     deps = [ ":protoc_lib" ]
   }
+
+  config("upb_full_config") {
+    include_dirs = [
+      "//third_party/protobuf/src",
+      "src/upb/reflection/cmake",
+      "src/third_party/utf8_range",
+    ]
+  }
+
+  config("upb_full_warnings") {
+    cflags = []
+    if (is_clang) {
+      # upb/json/decode.c relies on unannotated switch fall-through.
+      cflags += [ "-Wno-implicit-fallthrough" ]
+    }
+  }
+
+  # The full upb runtime (including reflection, JSON, text, and util) built
+  # against the checked-in CMake descriptor gencode instead of the stage0
+  # bootstrap descriptor used by :upb.
+  #
+  # Do not link this into a binary that also links :upb (including protoc and
+  # :protoc_lib): the stage0 and CMake descriptor gencode define conflicting
+  # symbols with the same names.
+  static_library("upb_full") {
+    # Users of the full upb runtime, such as the upb Python C extension.
+    visibility += [
+      ":*",
+      "//src/performance/lib/tp_shell:*",
+    ]
+    sources = [ UPB_FULL_SOURCES ]
+    public_configs = [ ":upb_full_config" ]
+    configs += [
+      ":protobuf_warnings",
+      ":upb_full_warnings",
+    ]
+  }
+
+  # protoc plugin that generates upb reflection definitions (*.upbdefs.{h,c}),
+  # which upb's reflection-based users (such as the upb Python C extension)
+  # need in order to load descriptors into a upb_DefPool.
+  executable("protoc-gen-upbdefs") {
+    visibility += visibility_protoc
+    sources = [
+      "src/src/google/protobuf/compiler/code_generator.cc",
+      "src/src/google/protobuf/compiler/code_generator_lite.cc",
+      "src/src/google/protobuf/compiler/plugin.cc",
+      "src/src/google/protobuf/compiler/plugin.pb.cc",
+      "src/upb_generator/cmake/google/protobuf/compiler/plugin.upb_minitable.c",
+      "src/upb_generator/common.cc",
+      "src/upb_generator/common/names.cc",
+      "src/upb_generator/file_layout.cc",
+      "src/upb_generator/minitable/names.cc",
+      "src/upb_generator/minitable/names_internal.cc",
+      "src/upb_generator/plugin.cc",
+      "src/upb_generator/reflection/generator.cc",
+      "src/upb_generator/reflection/header.cc",
+      "src/upb_generator/reflection/names.cc",
+      "src/upb_generator/reflection/source.cc",
+    ]
+    include_dirs = [ "src/upb_generator/cmake" ]
+    configs += [ ":protobuf_warnings" ]
+    deps = [
+      ":protobuf_full",
+      ":upb_full",
+      "//third_party/abseil-cpp",
+    ]
+  }
 } else {
   group("protoc") {
     visibility += visibility_protoc

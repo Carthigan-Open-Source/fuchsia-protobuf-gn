@@ -106,6 +106,32 @@ gn_file = gn_file.replace(
     )
 )
 
+# Replace UPB_FULL_SOURCES:
+gn_file = gn_file.replace(
+    b"UPB_FULL_SOURCES",
+    get_files(
+        [
+            "upb/**/*.h",
+            "upb/**/*.inc",
+            "upb/**/*.c",
+        ],
+        exclude=[
+            "*_test.cc",
+            "*test*",
+            "*benchmark*",
+            "upb/conformance/*",
+            "upb/cmake/*",
+            "upb/reflection/stage0/*",
+            "upb/reflection/stage1/*",
+            "upb/io/*",
+        ],
+        append=[
+            "src/third_party/utf8_range/utf8_range.c",
+        ],
+        commit=protobuf_commit
+    )
+)
+
 # Replace PROTOC_LIB_SOURCES:
 gn_file = gn_file.replace(
     b"PROTOC_LIB_SOURCES",
