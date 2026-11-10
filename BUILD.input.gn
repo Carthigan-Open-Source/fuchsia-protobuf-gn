@@ -392,6 +392,12 @@ if (current_toolchain == host_toolchain) {
       ":upb_full",
       "//third_party/abseil-cpp",
     ]
+    if (defined(is_fuchsia_tree) && is_fuchsia_tree) {
+      # TODO(https://github.com/protocolbuffers/protobuf/issues/31490): Remove
+      # once a protobuf roll picks up the fix for GenerateReflectionHeader() and
+      # GenerateReflectionSource() leaking GeneratorContext::Open() streams.
+      exclude_toolchain_tags = [ "instrumented" ]
+    }
   }
 } else {
   group("protoc") {
