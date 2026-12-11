@@ -310,6 +310,7 @@ if (current_toolchain == host_toolchain) {
     visibility += [
       "//third_party/grpc:*",
       "//third_party/perfetto/gn:*",
+      "//third_party/perfetto/src/gn:*",
     ]
     sources = [ PROTOC_LIB_SOURCES ]
     include_dirs = [ "//third_party/protobuf/src" ]
