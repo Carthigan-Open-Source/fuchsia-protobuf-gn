@@ -84,6 +84,7 @@ visibility_protoc = [
   "//third_party/pigweed/src/pw_log:*",
   "//third_party/pigweed/src/pw_protobuf:*",
   "//third_party/pigweed/src/pw_tokenizer:*",
+  "//third_party/pigweed/src/third_party/protobuf:*",
   "//third_party/tink-cc/*",
   "//tools/bazel-docgen:*",
   "//tools/build/fx-set:*",
